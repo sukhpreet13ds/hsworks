@@ -1,0 +1,206 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
+
+:root{
+    --primary-color: #1f807b;
+    --secondary-color: #ffffff;
+    --text-color: #000;
+    --font-heading: "Lora", serif;
+    --font-desc: "Inter", sans-serif;
+}
+
+/* EXTRA EXTRA LARGE DESKTOPS */
+@media (max-width: 1800px) {
+    .container {
+        max-width: 1440px;
+    }
+}
+
+/* EXTRA LARGE DESKTOPS */
+@media (min-width: 1440px) and (max-width: 1799px) {
+    .container {
+        max-width: 1380px;
+    }
+}
+
+/* LARGE DESKTOPS */
+@media (min-width: 1200px) and (max-width: 1439px) {
+    .container {
+        max-width: 1200px;
+    }
+
+    .nav-trigger {
+        padding: 14px 12px;
+        font-size: 13.5px;
+    }
+
+    .mega-two-col .mega-list {
+        grid-template-columns: repeat(2, minmax(230px, 1fr));
+    }
+}
+
+/* 2. MINI DESKTOPS & LANDSCAPE TABLETS (Together) */
+@media (min-width: 992px) and (max-width: 1199px) {
+    .container {
+        padding: 0 20px;
+    }
+
+    .brand-logo img {
+        height: 48px;
+    }
+
+    .search-bar {
+        max-width: 480px;
+    }
+
+    .nav-trigger {
+        padding: 14px 10px;
+        font-size: 13px;
+    }
+
+    .mega-two-col .mega-list {
+        grid-template-columns: repeat(2, minmax(210px, 1fr));
+    }
+}
+
+/* 3. PORTRAIT TABLETS (Separate) */
+@media (min-width: 577px) and (max-width: 991px) {
+    .container {
+        padding: 0 18px;
+    }
+
+    .topbar-info.location {
+        display: none;
+    }
+
+    .brand-logo img {
+        height: 46px;
+    }
+
+    .search-bar {
+        max-width: 340px;
+    }
+
+    .navbar-inner {
+        gap: 16px;
+    }
+
+    .action-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 17px;
+    }
+
+    .nav-trigger {
+        padding: 13px 10px;
+        font-size: 13px;
+    }
+
+    .mega-menu {
+        left: 18px;
+        max-width: calc(100vw - 36px);
+    }
+
+    .mega-two-col .mega-list {
+        grid-template-columns: repeat(2, minmax(190px, 1fr));
+        gap: 6px 18px;
+    }
+}
+
+/*  4. MOBILE (Separate) */
+@media (max-width: 576px) {
+    .container {
+        padding: 0 16px;
+    }
+
+    /* Topbar: show only GST number on left and full number on right */
+    .topbar-left,
+    .topbar-info.location {
+        display: none;
+    }
+
+    .topbar-inner {
+        min-height: 36px;
+        justify-content: space-between;
+    }
+
+    .topbar-right {
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .topbar-info.gst {
+        font-size: 11.5px;
+    }
+
+    .call-link {
+        font-size: 11.5px;
+        font-weight: 500;
+    }
+
+    .mobile-marquee {
+        display: block;
+    }
+
+    /* Hero section on mobile: slide above, video + business card horizontal swipe */
+    .hero-showcase {
+        padding: 14px 0 24px;
+    }
+
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .hero-slider {
+        aspect-ratio: 19 / 10;
+        border-radius: 1px;
+    }
+
+    .slider-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+
+    .hero-side {
+        flex-direction: row;
+        height: auto;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 12px;
+        scrollbar-width: none;
+    }
+
+    .hero-side::-webkit-scrollbar {
+        display: none;
+    }
+
+    .hero-side-item {
+        flex: 0 0 88%;
+        height: 210px;
+        scroll-snap-align: start;
+        border-radius: 1px;
+    }
+
+    /* Navbar: logo left, search icon + burger menu right */
+    .search-bar,
+    .navbar-actions,
+    .navitems-bar {
+        display: none;
+    }
+
+    .mobile-controls {
+        display: flex;
+    }
+
+    .navbar-inner {
+        padding-top: 0px;
+        padding-bottom: 0px;
+    }
+
+    .brand-logo img {
+        height: 65px;
+    }
+}

@@ -1,0 +1,256 @@
+document.addEventListener("DOMContentLoaded", () => {
+    const navItems = Array.from(document.querySelectorAll("#desktopNavList .nav-item"));
+    const prevBtn = document.getElementById("navPrevBtn");
+    const nextBtn = document.getElementById("navNextBtn");
+    const mobileAccordion = document.getElementById("mobileAccordion");
+
+    // Responsive visible count for desktop/tablet navitems bar
+    let startIndex = 0;
+    let visibleCount = getVisibleCount();
+
+    const navArrowControls = document.querySelector(".nav-arrow-controls");
+    const desktopNavList = document.getElementById("desktopNavList");
+
+    function getVisibleCount() {
+        const width = window.innerWidth;
+        if (width >= 1440) return navItems.length;
+        if (width >= 1200) return 4;
+        if (width >= 992) return 3;
+        if (width >= 577) return 2;
+        return 0;
+    }
+
+    function updateVisibleNavItems() {
+        visibleCount = getVisibleCount();
+        if (visibleCount === 0) return;
+
+        const maxStart = Math.max(0, navItems.length - visibleCount);
+        if (startIndex > maxStart) startIndex = maxStart;
+
+        navItems.forEach((item, index) => {
+            const shouldShow = index >= startIndex && index < startIndex + visibleCount;
+            item.classList.toggle("is-visible", shouldShow);
+            if (!shouldShow) {
+                item.classList.remove("is-open");
+                const trigger = item.querySelector(".nav-trigger");
+                if (trigger) trigger.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        const allVisible = visibleCount >= navItems.length;
+
+        if (navArrowControls) {
+            navArrowControls.classList.toggle("is-hidden", allVisible);
+        }
+
+        if (desktopNavList) {
+            desktopNavList.classList.toggle("is-wrapped", allVisible);
+        }
+
+        if (prevBtn) prevBtn.disabled = startIndex === 0;
+        if (nextBtn) nextBtn.disabled = startIndex >= maxStart;
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+            startIndex = Math.max(0, startIndex - visibleCount);
+            updateVisibleNavItems();
+        });
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+            const maxStart = Math.max(0, navItems.length - visibleCount);
+            startIndex = Math.min(maxStart, startIndex + visibleCount);
+            updateVisibleNavItems();
+        });
+    }
+
+    // Desktop mega menu click toggle support
+    navItems.forEach((item) => {
+        const trigger = item.querySelector(".nav-trigger");
+        if (!trigger) return;
+
+        trigger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isOpen = item.classList.contains("is-open");
+
+            navItems.forEach((other) => {
+                other.classList.remove("is-open");
+                const otherTrigger = other.querySelector(".nav-trigger");
+                if (otherTrigger) otherTrigger.setAttribute("aria-expanded", "false");
+            });
+
+            if (!isOpen) {
+                item.classList.add("is-open");
+                trigger.setAttribute("aria-expanded", "true");
+            }
+        });
+    });
+
+    document.addEventListener("click", () => {
+        navItems.forEach((item) => {
+            item.classList.remove("is-open");
+            const trigger = item.querySelector(".nav-trigger");
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+        });
+    });
+
+    // Build mobile accordion from the desktop nav items so content stays synced
+    if (mobileAccordion) {
+        navItems.forEach((item, index) => {
+            const title = item.querySelector(".mega-header")?.textContent.trim() || "";
+            const subLinks = Array.from(item.querySelectorAll(".mega-list a"));
+
+            const accordionItem = document.createElement("div");
+            accordionItem.className = "accordion-item";
+
+            const trigger = document.createElement("button");
+            trigger.type = "button";
+            trigger.className = "accordion-trigger";
+            trigger.setAttribute("aria-expanded", "false");
+            trigger.setAttribute("aria-controls", `mobile-cat-${index}`);
+            trigger.innerHTML = `<span>${title}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>`;
+
+            const content = document.createElement("ul");
+            content.className = "accordion-content";
+            content.id = `mobile-cat-${index}`;
+
+            subLinks.forEach((link) => {
+                const li = document.createElement("li");
+                const a = document.createElement("a");
+                a.href = link.getAttribute("href") || "#";
+                a.textContent = link.textContent.trim();
+                li.appendChild(a);
+                content.appendChild(li);
+            });
+
+            trigger.addEventListener("click", () => {
+                const isAlreadyOpen = accordionItem.classList.contains("is-open");
+
+                // Close all other accordion items
+                mobileAccordion.querySelectorAll(".accordion-item").forEach((other) => {
+                    other.classList.remove("is-open");
+                    const otherTrigger = other.querySelector(".accordion-trigger");
+                    if (otherTrigger) otherTrigger.setAttribute("aria-expanded", "false");
+                });
+
+                if (!isAlreadyOpen) {
+                    accordionItem.classList.add("is-open");
+                    trigger.setAttribute("aria-expanded", "true");
+                }
+            });
+
+            accordionItem.appendChild(trigger);
+            accordionItem.appendChild(content);
+            mobileAccordion.appendChild(accordionItem);
+        });
+    }
+
+    // Mobile search overlay
+    const mobileSearchBtn = document.getElementById("mobileSearchBtn");
+    const mobileSearchOverlay = document.getElementById("mobileSearchOverlay");
+    const mobileSearchClose = document.getElementById("mobileSearchClose");
+    const mobileSearchInput = document.getElementById("mobileSearchInput");
+
+    function openSearchOverlay() {
+        if (!mobileSearchOverlay) return;
+        mobileSearchOverlay.classList.add("is-active");
+        mobileSearchOverlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        setTimeout(() => mobileSearchInput?.focus(), 150);
+    }
+
+    function closeSearchOverlay() {
+        if (!mobileSearchOverlay) return;
+        mobileSearchOverlay.classList.remove("is-active");
+        mobileSearchOverlay.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+    }
+
+    mobileSearchBtn?.addEventListener("click", openSearchOverlay);
+    mobileSearchClose?.addEventListener("click", closeSearchOverlay);
+    mobileSearchOverlay?.addEventListener("click", (e) => {
+        if (e.target === mobileSearchOverlay) closeSearchOverlay();
+    });
+
+    // Mobile fullscreen menu panel (top to bottom)
+    const burgerBtn = document.getElementById("burgerBtn");
+    const mobileMenuPanel = document.getElementById("mobileMenuPanel");
+    const mobileMenuClose = document.getElementById("mobileMenuClose");
+
+    function openMobileMenu() {
+        if (!mobileMenuPanel) return;
+        mobileMenuPanel.classList.add("is-open");
+        mobileMenuPanel.setAttribute("aria-hidden", "false");
+        burgerBtn?.setAttribute("aria-expanded", "true");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeMobileMenu() {
+        if (!mobileMenuPanel) return;
+        mobileMenuPanel.classList.remove("is-open");
+        mobileMenuPanel.setAttribute("aria-hidden", "true");
+        burgerBtn?.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "";
+    }
+
+    burgerBtn?.addEventListener("click", openMobileMenu);
+    mobileMenuClose?.addEventListener("click", closeMobileMenu);
+
+    // Close overlays on Escape
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            closeSearchOverlay();
+            closeMobileMenu();
+        }
+    });
+
+    // Initialize and update on resize
+    updateVisibleNavItems();
+    window.addEventListener("resize", updateVisibleNavItems);
+
+    // Hero 3-Slide Carousel
+    const sliderTrack = document.getElementById("sliderTrack");
+    const sliderPrev = document.getElementById("sliderPrev");
+    const sliderNext = document.getElementById("sliderNext");
+    const sliderDots = Array.from(document.querySelectorAll("#sliderDots .slider-dot"));
+    const totalSlides = sliderDots.length;
+    let currentSlide = 0;
+    let slideTimer = null;
+
+    function goToSlide(index) {
+        if (!sliderTrack || totalSlides === 0) return;
+        currentSlide = (index + totalSlides) % totalSlides;
+        sliderTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+        sliderDots.forEach((dot, i) => {
+            dot.classList.toggle("is-active", i === currentSlide);
+        });
+    }
+
+    function resetSlideTimer() {
+        if (slideTimer) clearInterval(slideTimer);
+        slideTimer = setInterval(() => goToSlide(currentSlide + 1), 4500);
+    }
+
+    sliderPrev?.addEventListener("click", () => {
+        goToSlide(currentSlide - 1);
+        resetSlideTimer();
+    });
+
+    sliderNext?.addEventListener("click", () => {
+        goToSlide(currentSlide + 1);
+        resetSlideTimer();
+    });
+
+    sliderDots.forEach((dot, index) => {
+        dot.addEventListener("click", () => {
+            goToSlide(index);
+            resetSlideTimer();
+        });
+    });
+
+    if (sliderTrack) {
+        resetSlideTimer();
+    }
+});
