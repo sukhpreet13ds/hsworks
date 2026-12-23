@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
 
-:root{
-    --primary-color: #1f807b;
+:root {
+    --primary-color: #02347D;
     --secondary-color: #ffffff;
     --text-color: #000;
     --font-heading: "Lora", serif;
@@ -104,6 +104,50 @@
         grid-template-columns: repeat(2, minmax(190px, 1fr));
         gap: 6px 18px;
     }
+
+    .zigzag-row {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 8px 0;
+    }
+
+    .zigzag-row.is-reversed .zigzag-content,
+    .zigzag-row.is-reversed .zigzag-image {
+        order: initial;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .about-cta-bar {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .excellence-grid,
+    .videos-grid,
+    .reviews-summary,
+    .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .satisfaction-box {
+        border-left: none;
+        border-top: 1px solid #dce6e5;
+        padding-left: 0;
+        padding-top: 20px;
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pricing-cta-inner {
+        flex-direction: column;
+        text-align: center;
+    }
 }
 
 /*  4. MOBILE (Separate) */
@@ -202,5 +246,158 @@
 
     .brand-logo img {
         height: 65px;
+    }
+
+    .zigzag-list {
+        gap: 22px;
+    }
+
+    .zigzag-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 6px 0;
+    }
+
+    .zigzag-row .zigzag-image,
+    .zigzag-row.is-reversed .zigzag-image {
+        order: 1;
+    }
+
+    .zigzag-row .zigzag-content,
+    .zigzag-row.is-reversed .zigzag-content {
+        order: 2;
+    }
+
+    .zigzag-content h3 {
+        font-size: 23px;
+    }
+
+    .zigzag-subitems.is-two-col {
+        grid-template-columns: 1fr;
+    }
+
+    /* Mobile: show only first 4 subitems unless expanded */
+    .zigzag-subitems:not(.is-expanded) li:nth-child(n+5) {
+        display: none;
+    }
+
+    .zigzag-read-more {
+        display: inline-flex;
+    }
+
+    .zigzag-actions {
+        max-width: 100%;
+    }
+
+    .about-stats-section {
+        padding: 44px 0;
+    }
+
+    .about-intro p {
+        font-size: 16px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 32px;
+    }
+
+    .about-cta-bar {
+        flex-direction: column;
+        text-align: center;
+        padding: 22px 18px;
+    }
+
+    .about-cta-bar h3 {
+        font-size: 18px;
+    }
+
+    .excellence-section,
+    .videos-section {
+        padding: 40px 0;
+    }
+
+    .excellence-grid,
+    .videos-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .excellence-heading-wrap h2,
+    .videos-header h2 {
+        font-size: 22px;
+    }
+
+    .excellence-factors {
+        grid-template-columns: 1fr;
+    }
+
+    .videos-subgrid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .reviews-section,
+    .contact-section {
+        padding: 42px 0;
+    }
+
+    .reviews-summary {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 18px;
+    }
+
+    .satisfaction-box {
+        border-left: none;
+        border-top: 1px solid #dce6e5;
+        padding-left: 0;
+        padding-top: 16px;
+    }
+
+    .review-card {
+        width: 280px;
+    }
+
+    .contact-grid,
+    .form-row,
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pricing-cta-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 16px;
+    }
+
+    .pricing-cta-text h3 {
+        font-size: 19px;
+    }
+
+    .pricing-cta-actions {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .floating-actions {
+        right: 12px;
+        bottom: 16px;
+        gap: 10px;
+    }
+
+    .float-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 18px;
+    }
+
+    .board-marquee-track img {
+        height: 80px;
+    }
+
+    .board-marquee-track {
+        animation: boardMarquee 22s linear infinite;
     }
 }

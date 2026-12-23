@@ -3,7 +3,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const prevBtn = document.getElementById("navPrevBtn");
     const nextBtn = document.getElementById("navNextBtn");
     const mobileAccordion = document.getElementById("mobileAccordion");
-
     // Responsive visible count for desktop/tablet navitems bar
     let startIndex = 0;
     let visibleCount = getVisibleCount();
@@ -252,5 +251,101 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (sliderTrack) {
         resetSlideTimer();
+    }
+
+    // Mobile "Read More" toggle for zig-zag category subitems
+    document.querySelectorAll(".zigzag-read-more").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const subitems = btn.previousElementSibling;
+            if (!subitems) return;
+            const expanded = subitems.classList.toggle("is-expanded");
+            btn.textContent = expanded ? "Show Less" : "Read More";
+        });
+    });
+
+    // Video Popout Modal (for Hero video & OUR MACHINE VIDEOS)
+    const videoPopoutModal = document.getElementById("videoPopoutModal");
+    const videoPopoutFrame = document.getElementById("videoPopoutFrame");
+    const videoPopoutClose = document.getElementById("videoPopoutClose");
+
+    function openVideoPopout(url) {
+        if (!videoPopoutModal || !videoPopoutFrame) return;
+        videoPopoutFrame.src = url;
+        videoPopoutModal.classList.add("is-open");
+        videoPopoutModal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeVideoPopout() {
+        if (!videoPopoutModal || !videoPopoutFrame) return;
+        videoPopoutModal.classList.remove("is-open");
+        videoPopoutModal.setAttribute("aria-hidden", "true");
+        videoPopoutFrame.src = "";
+        document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll(".video-popout-trigger").forEach((trigger) => {
+        trigger.addEventListener("click", () => {
+            const videoUrl = trigger.getAttribute("data-video");
+            if (videoUrl) openVideoPopout(videoUrl);
+        });
+    });
+
+    videoPopoutClose?.addEventListener("click", closeVideoPopout);
+    videoPopoutModal?.addEventListener("click", (e) => {
+        if (e.target === videoPopoutModal) closeVideoPopout();
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeVideoPopout();
+    });
+
+    // Animated Rating Counter (0 -> 4.2) & Progress Bars on Scroll
+    const reviewsSection = document.getElementById("reviews");
+    const ratingCounter = document.getElementById("ratingCounter");
+    const barFills = document.querySelectorAll(".reviews-section .bar-fill");
+    let reviewsAnimated = false;
+
+    function animateReviews() {
+        if (reviewsAnimated) return;
+        reviewsAnimated = true;
+
+        if (ratingCounter) {
+            const target = parseFloat(ratingCounter.getAttribute("data-target") || "4.2");
+            const duration = 1200;
+            const startTime = performance.now();
+
+            function step(now) {
+                const progress = Math.min((now - startTime) / duration, 1);
+                const current = (target * progress).toFixed(1);
+                ratingCounter.textContent = current;
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    ratingCounter.textContent = target.toFixed(1);
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        barFills.forEach((bar) => {
+            const width = bar.getAttribute("data-width");
+            if (width) bar.style.width = width;
+        });
+    }
+
+    if (reviewsSection && "IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting) {
+                    animateReviews();
+                    observer.disconnect();
+                }
+            },
+            { threshold: 0.2 }
+        );
+        observer.observe(reviewsSection);
+    } else if (reviewsSection) {
+        animateReviews();
     }
 });
