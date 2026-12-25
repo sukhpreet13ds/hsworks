@@ -348,4 +348,98 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (reviewsSection) {
         animateReviews();
     }
+
+    document.querySelectorAll(".dpm-card").forEach((card) => {
+        const mainMedia = card.querySelector(".dpm-main-media");
+        const thumbs = card.querySelectorAll(".dpm-thumb");
+        if (!mainMedia || !thumbs.length) return;
+
+        const imgSrc = mainMedia.dataset.img;
+        const ytId = mainMedia.dataset.yt;
+
+        thumbs.forEach((thumb) => {
+            thumb.addEventListener("click", () => {
+                thumbs.forEach((t) => t.classList.remove("is-active"));
+                thumb.classList.add("is-active");
+
+                if (thumb.dataset.type === "video") {
+                    mainMedia.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" title="Machine Video" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+                } else {
+                    mainMedia.innerHTML = `<img src="${imgSrc}" alt="${card.querySelector(".dpm-title")?.textContent || "Machine"}" loading="lazy">`;
+                }
+            });
+        });
+    });
+
+    const searchInput = document.getElementById("desktopSearchInput");
+    if (searchInput) {
+        const navNames = [
+            "Die Punching Machine",
+            "Die Cutting Machine",
+            "Carton Box Making Machine",
+            "Platen Die Cutting Machine",
+            "Corrugated Box Making Machine",
+            "Paper Cutting Machine"
+        ];
+        let itemIdx = 0;
+        let charIdx = 0;
+        let isDeleting = false;
+
+        function animatePlaceholder() {
+            if (document.activeElement === searchInput || searchInput.value.length > 0) {
+                setTimeout(animatePlaceholder, 600);
+                return;
+            }
+            const current = navNames[itemIdx];
+            if (!isDeleting) {
+                charIdx++;
+                searchInput.setAttribute("placeholder", `Search for ${current.slice(0, charIdx)}...`);
+                if (charIdx === current.length) {
+                    isDeleting = true;
+                    setTimeout(animatePlaceholder, 1400);
+                    return;
+                }
+                setTimeout(animatePlaceholder, 75);
+            } else {
+                charIdx--;
+                searchInput.setAttribute("placeholder", `Search for ${current.slice(0, charIdx)}...`);
+                if (charIdx === 0) {
+                    isDeleting = false;
+                    itemIdx = (itemIdx + 1) % navNames.length;
+                    setTimeout(animatePlaceholder, 300);
+                    return;
+                }
+                setTimeout(animatePlaceholder, 40);
+            }
+        }
+        animatePlaceholder();
+    }
+
+    document.querySelectorAll(".cv-video-card").forEach((card) => {
+        card.addEventListener("click", () => {
+            const ytId = card.dataset.yt;
+            if (!ytId) return;
+            let modal = document.getElementById("dpmVideoModal");
+            if (!modal) {
+                modal = document.createElement("div");
+                modal.id = "dpmVideoModal";
+                modal.className = "dpm-video-modal";
+                modal.innerHTML = `
+                    <div class="dpm-video-modal-inner">
+                        <button type="button" class="dpm-video-modal-close" aria-label="Close video"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                        <iframe src="" title="Corporate Video Popout" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                modal.addEventListener("click", (e) => {
+                    if (e.target === modal || e.target.closest(".dpm-video-modal-close")) {
+                        modal.classList.remove("is-open");
+                        modal.querySelector("iframe").src = "";
+                    }
+                });
+            }
+            modal.querySelector("iframe").src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
+            modal.classList.add("is-open");
+        });
+    });
 });
